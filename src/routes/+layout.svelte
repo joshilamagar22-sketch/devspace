@@ -1,12 +1,20 @@
+
 <script>
+  import { page } from '$app/state';
   import Navbar from '../lib/components/Navbar.svelte';
   import Footer from '../lib/components/Footer.svelte';
 
   let { children } = $props();
+
+  let isAdminPage = $derived(page.url.pathname.startsWith('/admin'));
 </script>
 
-<Navbar />
+{#if !isAdminPage}
+  <Navbar />
+{/if}
 
 {@render children()}
 
-<Footer />
+{#if !isAdminPage}
+  <Footer />
+{/if}

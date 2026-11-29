@@ -192,6 +192,16 @@
 
     deletingId = null;
   }
+  async function logoutAdmin() {
+  const { error: logoutError } = await supabase.auth.signOut();
+
+  if (logoutError) {
+    error = 'Could not log out. Please try again.';
+    return;
+  }
+
+  window.location.href = '/login';
+}
 
   onMount(() => {
     loadDashboard();
@@ -252,7 +262,9 @@
           </div>
         </div>
 
-        <a href="/" class="back-link">← Back to DevSpace</a>
+        <button class="back-link" onclick={logoutAdmin}>
+  ↪ Log Out
+</button>
       </div>
     </aside>
 
@@ -1303,4 +1315,20 @@
       flex-direction: column;
     }
   }
+  .back-link {
+  display: block;
+  width: 100%;
+  color: #a99ebd;
+  background: transparent;
+  border: none;
+  text-align: left;
+  text-decoration: none;
+  font-size: 12px;
+  padding: 12px 10px;
+  cursor: pointer;
+}
+
+.back-link:hover {
+  color: #fb9cac;
+}
 </style>
