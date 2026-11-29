@@ -1,4 +1,5 @@
 
+  
 <script>
   import { onMount } from 'svelte';
   import { supabase } from '../../lib/supabaseClient.js';
@@ -10,12 +11,16 @@
   let repositories = $state([]);
   let loading = $state(true);
   let error = $state('');
+  let likesWarning = $state('');
 
   let notification = $state('');
   let notificationType = $state('success');
 
+  let savingRepositoryId = $state(null);
+  let likingRepositoryId = $state(null);
+
   onMount(() => {
-    loadRepositories();
+    void loadRepositories();
   });
 
   function showNotification(message, type = 'success') {
@@ -26,162 +31,102 @@
   async function loadRepositories() {
     loading = true;
     error = '';
+    likesWarning = '';
 
-    const {
-      data: { user },
-      error: authError
-    } = await supabase.auth.getUser();
+    try {
+      const {
+        data: { user },
+        error: authError
+      } = await supabase.auth.getUser();
 
-    if (authError) {
-      console.error(authError);
-    }
-
-    const { data, error: fetchError } = await supabase
-      .from('repositories')
-      .select(`
-        id,
-        name,
-        description,
-        category,
-        github_url,
-        user_id,
-        created_at,
-        profiles (
-          full_name,
-          username,
-          avatar_url
-        )
-      `)
-      .order('created_at', { ascending: false });
-
-    if (fetchError) {
-      console.error('Error loading repositories:', fetchError);
-      error = 'Could not load repositories. Please try again.';
-      repositories = [];
-      loading = false;
-      return;
-    }
-
-    const { data: likes, error: likesError } = await supabase
-      .from('repository_likes')
-      .select('repository_id, user_id');
-
-    if (likesError) {
-      console.error('Likes loading error:', likesError);
-    }
-
-    repositories = (data || []).map((repo) => {
-      const profile = Array.isArray(repo.profiles)
-        ? repo.profiles[0]
-        : repo.profiles;
-
-      const repoLikes = likesError
-        ? []
-        : (likes || []).filter(
-            (like) => like.repository_id === repo.id
-          );
-
-      return {
-        ...repo,
-        language: repo.category || 'Other',
-        owner: profile?.username || 'developer',
-        ownerName: profile?.full_name || 'Developer',
-        avatarUrl: profile?.avatar_url || '',
-        githubUrl: repo.github_url,
-        likesCount: repoLikes.length,
-        isLiked: repoLikes.some(
-          (like) => like.user_id === user?.id
-        )
-      };
-    });
-
-    loading = false;
-  }
-
-  // SAVE REPOSITORY
-  async function saveRepository(repositoryId) {
-    const {
-      data: { user },
-      error: authError
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      window.location.href = '/login?redirect=/explore';
-      return;
-    }
-
-    const { error } = await supabase
-      .from('saved_repositories')
-      .insert({
-        user_id: user.id,
-        repository_id: repositoryId
-      });
-
-    if (error) {
-      if (error.code === '23505') {
-        showNotification(
-          'You have already saved this repository!',
-          'error'
-        );
-      } else {
-        console.error(error);
-        showNotification(
-          'Could not save repository. Please try again.',
-          'error'
-        );
+      if (authError) {
+        console.error('Authentication error:', authError);
       }
 
-      return;
-    }
+      const { data, error: fetchError } = await supabase
+        .from('repositories')
+        .select(`
+          id,
+          name,
+          description,
+          category,
+          github_url,
+          user_id,
+          created_at,
+          profiles (
+            full_name,
+            username,
+            avatar_url
+          )
+        `)
+        .order('created_at', { ascending: false });
 
-    showNotification('Repository saved successfully!');
+      if (fetchError) {
+        throw fetchError;
+      }
+
+      const { data: likes, error: likesError } = await supabase
+        .from('repository_likes')
+        .select('repository_id, user_id');
+
+      if (likesError) {
+        console.error('Likes loading error:', likesError);
+        likesWarning = 'Like counts may be temporarily unavailable.';
+      }
+
+      repositories = (data || []).map((repo) => {
+        const profile = Array.isArray(repo.profiles)
+          ? repo.profiles[0]
+          : repo.profiles;
+
+        const repoLikes = likesError
+          ? []
+          : (likes || []).filter(
+              (like) => like.repository_id === repo.id
+            );
+
+        return {
+          ...repo,
+          language: repo.category || 'Other',
+          owner: profile?.username || 'developer',
+          ownerName: profile?.full_name || 'Developer',
+          avatarUrl: profile?.avatar_url || '',
+          githubUrl: repo.github_url,
+          likesCount: repoLikes.length,
+          isLiked: repoLikes.some(
+            (like) => like.user_id === user?.id
+          )
+        };
+      });
+    } catch (err) {
+      console.error('Repository loading failed:', err);
+      error = 'Could not load repositories. Please check your connection and try again.';
+      repositories = [];
+    } finally {
+      loading = false;
+    }
   }
 
-  // LIKE AND UNLIKE REPOSITORY
-  async function likeRepository(repositoryId) {
-    const {
-      data: { user },
-      error: authError
-    } = await supabase.auth.getUser();
+  async function saveRepository(repositoryId) {
+    if (savingRepositoryId === repositoryId) return;
 
-    if (authError || !user) {
-      window.location.href = '/login?redirect=/explore';
-      return;
-    }
+    savingRepositoryId = repositoryId;
 
-    const repo = repositories.find(
-      (item) => item.id === repositoryId
-    );
+    try {
+      const {
+        data: { user },
+        error: authError
+      } = await supabase.auth.getUser();
 
-    if (!repo) return;
+      if (authError) throw authError;
 
-    if (repo.isLiked) {
-      const { error } = await supabase
-        .from('repository_likes')
-        .delete()
-        .eq('repository_id', repositoryId)
-        .eq('user_id', user.id);
-
-      if (error) {
-        console.error(error);
-        showNotification('Could not remove your like.', 'error');
+      if (!user) {
+        window.location.href = '/login?redirect=/explore';
         return;
       }
 
-      repositories = repositories.map((item) =>
-        item.id === repositoryId
-          ? {
-              ...item,
-              isLiked: false,
-              likesCount: Math.max(0, item.likesCount - 1)
-            }
-          : item
-      );
-
-      showNotification('Like removed.');
-    } else {
       const { error } = await supabase
-        .from('repository_likes')
+        .from('saved_repositories')
         .insert({
           user_id: user.id,
           repository_id: repositoryId
@@ -189,32 +134,119 @@
 
       if (error) {
         if (error.code === '23505') {
-          showNotification('You already liked this repository!', 'error');
+          showNotification(
+            'You have already saved this repository!',
+            'error'
+          );
         } else {
-          console.error(error);
-          showNotification('Could not like this repository.', 'error');
+          throw error;
         }
 
         return;
       }
 
-      repositories = repositories.map((item) =>
-        item.id === repositoryId
-          ? {
-              ...item,
-              isLiked: true,
-              likesCount: item.likesCount + 1
-            }
-          : item
+      showNotification('Repository saved successfully!');
+    } catch (err) {
+      console.error('Save repository failed:', err);
+      showNotification(
+        'Could not save repository. Please try again.',
+        'error'
       );
-
-      showNotification('You liked this repository!');
+    } finally {
+      savingRepositoryId = null;
     }
+  }
 
-    if (selectedRepository?.id === repositoryId) {
-      selectedRepository = repositories.find(
-        (item) => item.id === repositoryId
+  async function likeRepository(repositoryId) {
+    if (likingRepositoryId === repositoryId) return;
+
+    const repo = repositories.find(
+      (item) => item.id === repositoryId
+    );
+
+    if (!repo) return;
+
+    likingRepositoryId = repositoryId;
+
+    try {
+      const {
+        data: { user },
+        error: authError
+      } = await supabase.auth.getUser();
+
+      if (authError) throw authError;
+
+      if (!user) {
+        window.location.href = '/login?redirect=/explore';
+        return;
+      }
+
+      if (repo.isLiked) {
+        const { error } = await supabase
+          .from('repository_likes')
+          .delete()
+          .eq('repository_id', repositoryId)
+          .eq('user_id', user.id);
+
+        if (error) throw error;
+
+        repositories = repositories.map((item) =>
+          item.id === repositoryId
+            ? {
+                ...item,
+                isLiked: false,
+                likesCount: Math.max(0, item.likesCount - 1)
+              }
+            : item
+        );
+
+        showNotification('Like removed.');
+      } else {
+        const { error } = await supabase
+          .from('repository_likes')
+          .insert({
+            user_id: user.id,
+            repository_id: repositoryId
+          });
+
+        if (error) {
+          if (error.code === '23505') {
+            showNotification(
+              'You already liked this repository!',
+              'error'
+            );
+            return;
+          }
+
+          throw error;
+        }
+
+        repositories = repositories.map((item) =>
+          item.id === repositoryId
+            ? {
+                ...item,
+                isLiked: true,
+                likesCount: item.likesCount + 1
+              }
+            : item
+        );
+
+        showNotification('You liked this repository!');
+      }
+
+      if (selectedRepository?.id === repositoryId) {
+        selectedRepository = repositories.find(
+          (item) => item.id === repositoryId
+        );
+      }
+    } catch (err) {
+      console.error('Like action failed:', err);
+      showNotification(
+        'Could not update your like. Please try again.',
+        'error'
       );
+    } finally {
+      likingRepositoryId = null;
     }
   }
 

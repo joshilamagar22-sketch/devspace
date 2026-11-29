@@ -1,7 +1,24 @@
 
 <script>
-</script>
+  import { onMount } from 'svelte';
+  import { supabase } from '../lib/supabaseClient.js';
 
+  let user = $state(null);
+
+  onMount(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      user = data.user;
+    });
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      user = session?.user ?? null;
+    });
+
+    return () => subscription.unsubscribe();
+  });
+</script>
 <svelte:head>
   <title>DevSpace — Discover Developer Projects</title>
   <meta
@@ -30,9 +47,12 @@
           Explore Projects →
         </a>
 
-        <a href="/signup" class="secondary-button">
-          Join DevSpace
-        </a>
+        <a
+  href={user ? '/my-repositories' : '/signup'}
+  class="secondary-button"
+>
+  {user ? 'Go to My Repositories' : 'Join DevSpace'}
+</a>
       </div>
     </div>
   </section>

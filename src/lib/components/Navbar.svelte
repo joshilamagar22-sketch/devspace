@@ -17,7 +17,10 @@
   ];
 
   let displayName = $derived(
-    profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Developer'
+    profile?.full_name ||
+    user?.user_metadata?.full_name ||
+    user?.email?.split('@')[0] ||
+    'Developer'
   );
 
   let initials = $derived(
@@ -89,31 +92,28 @@
   <button
     class="menu-toggle"
     onclick={() => menuOpen = !menuOpen}
-    aria-label="Toggle navigation"
+    aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
     aria-expanded={menuOpen}
+    aria-controls="main-navigation"
   >
     {menuOpen ? '✕' : '☰'}
   </button>
 
-  <nav class:open={menuOpen}>
+  <nav id="main-navigation" class:open={menuOpen}>
     {#each links as link}
-  {#if link.href !== '/saved-repositories' || user}
-    <a href={link.href} onclick={() => menuOpen = false}>
-      {link.name}
-    </a>
-  {/if}
-{/each}
+      {#if link.href !== '/saved-repositories' || user}
+        <a href={link.href} onclick={() => menuOpen = false}>
+          {link.name}
+        </a>
+      {/if}
+    {/each}
   </nav>
 
   <div class="auth-buttons">
     {#if user}
       <a href="/profile" class="profile-link">
         {#if profile?.avatar_url}
-          <img
-            src={profile.avatar_url}
-            alt="Profile"
-            class="avatar"
-          />
+          <img src={profile.avatar_url} alt="Profile" class="avatar" />
         {:else}
           <span class="avatar initials">{initials}</span>
         {/if}
@@ -139,7 +139,9 @@
     padding: 20px 6%;
     background: #ffffff;
     border-bottom: 1px solid #e9edf3;
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 100;
     gap: 20px;
   }
 
@@ -157,6 +159,7 @@
 
   nav {
     display: flex;
+    align-items: center;
     gap: 25px;
   }
 
@@ -239,45 +242,85 @@
     display: none;
     border: none;
     background: transparent;
-    font-size: 24px;
+    color: #26364a;
+    font-size: 25px;
     cursor: pointer;
+    padding: 5px;
   }
 
   @media (max-width: 900px) {
+    .navbar {
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 15px 5%;
+    }
+
+    .logo {
+      order: 1;
+    }
+
     .menu-toggle {
       display: block;
+      order: 2;
+      margin-left: auto;
+    }
+
+    .auth-buttons {
+      order: 3;
+      gap: 10px;
     }
 
     nav {
       display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
+      order: 4;
+      flex-basis: 100%;
       width: 100%;
-      background: white;
       flex-direction: column;
-      padding: 20px 6%;
-      gap: 20px;
-      z-index: 10;
-      border-bottom: 1px solid #e9edf3;
+      align-items: flex-start;
+      gap: 0;
+      padding: 10px 0 5px;
+      border-top: 1px solid #e9edf3;
     }
 
     nav.open {
       display: flex;
     }
 
-    .auth-buttons {
-      gap: 10px;
+    nav a {
+      width: 100%;
+      padding: 12px 5px;
+      border-radius: 6px;
+    }
+
+    nav a:hover {
+      background: #f3f7fc;
     }
   }
 
   @media (max-width: 500px) {
+    .navbar {
+      gap: 10px;
+      padding: 13px 4%;
+    }
+
+    .logo {
+      font-size: 23px;
+    }
+
     .user-name {
       display: none;
     }
 
-    .navbar {
-      gap: 10px;
+    .auth-buttons {
+      gap: 8px;
+    }
+
+    .signup {
+      padding: 9px 12px;
+    }
+
+    .logout {
+      padding: 8px 10px;
     }
   }
 </style>
