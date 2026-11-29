@@ -1,7 +1,7 @@
 
+
 <script>
   import { supabase } from '../../lib/supabaseClient.js';
-
   import { page } from '$app/state';
 
   let email = $state('');
@@ -10,31 +10,45 @@
   let error = $state('');
   let loading = $state(false);
 
-  /** @param {SubmitEvent} event */
-async function handleLogin(event) {
-  event.preventDefault();
+  async function handleLogin(event) {
+    event.preventDefault();
 
-  error = '';
-  loading = true;
+    error = '';
+    loading = true;
 
-  const { data, error: loginError } =
-    await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+    const { data, error: loginError } =
+      await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
 
-  loading = false;
+    if (loginError) {
+      error = loginError.message;
+      loading = false;
+      return;
+    }
 
-  if (loginError) {
-    error = loginError.message;
-    return;
+    // Check whether the logged-in account is an admin
+    const { data: isAdmin, error: adminError } =
+      await supabase.rpc('is_admin');
+
+    loading = false;
+
+    if (adminError) {
+      error = 'Login successful, but admin verification failed. Please try again.';
+      return;
+    }
+
+    // Preserve redirects requested by other pages
+    const requestedRedirect = page.url.searchParams.get('redirect');
+
+    const redirectTo = requestedRedirect ||
+      (isAdmin ? '/admin' : '/my-repositories');
+
+    window.location.href = redirectTo;
   }
-
-  const redirectTo = page.url.searchParams.get('redirect') || '/my-repositories';
-
-window.location.href = redirectTo;
-}
 </script>
+
 
 <svelte:head>
   <title>Log In | DevSpace</title>
