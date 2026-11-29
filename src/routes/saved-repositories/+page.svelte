@@ -41,10 +41,10 @@
       .order('created_at', { ascending: false });
 
     if (fetchError) {
-      console.error(fetchError);
-      error = 'Could not load your saved repositories.';
-      repositories = [];
-    } else {
+  console.error('Saved repositories error:', fetchError);
+  error = fetchError.message;
+  repositories = [];
+} else {
       repositories = (data || [])
         .filter((item) => item.repositories)
         .map((item) => ({
