@@ -74,6 +74,15 @@
         likesWarning = 'Like counts may be temporarily unavailable.';
       }
 
+      const { data: savedItems, error: savedError } = await supabase
+        .from('saved_repositories')
+        .select('repository_id')
+        .eq('user_id', user?.id || '');
+
+      if (savedError) {
+        console.error('Saved repositories loading error:', savedError);
+      }
+
       repositories = (data || []).map((repo) => {
         const profile = Array.isArray(repo.profiles)
           ? repo.profiles[0]
@@ -95,6 +104,9 @@
           likesCount: repoLikes.length,
           isLiked: repoLikes.some(
             (like) => like.user_id === user?.id
+          ),
+          isSaved: (savedItems || []).some(
+            (item) => item.repository_id === repo.id
           )
         };
       });
@@ -109,6 +121,12 @@
 
   async function saveRepository(repositoryId) {
     if (savingRepositoryId === repositoryId) return;
+
+    const repo = repositories.find(
+      (item) => item.id === repositoryId
+    );
+
+    if (!repo) return;
 
     savingRepositoryId = repositoryId;
 
@@ -125,31 +143,61 @@
         return;
       }
 
-      const { error } = await supabase
-        .from('saved_repositories')
-        .insert({
-          user_id: user.id,
-          repository_id: repositoryId
-        });
+      if (repo.isSaved) {
+        const { error: deleteError } = await supabase
+          .from('saved_repositories')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('repository_id', repositoryId);
 
-      if (error) {
-        if (error.code === '23505') {
-          showNotification(
-            'You have already saved this repository!',
-            'error'
-          );
+        if (deleteError) throw deleteError;
+
+        repositories = repositories.map((item) =>
+          item.id === repositoryId
+            ? { ...item, isSaved: false }
+            : item
+        );
+
+        showNotification('Repository removed from saved items.');
+      } else {
+        const { error: insertError } = await supabase
+          .from('saved_repositories')
+          .insert({
+            user_id: user.id,
+            repository_id: repositoryId
+          });
+
+        if (insertError) {
+          if (insertError.code === '23505') {
+            repositories = repositories.map((item) =>
+              item.id === repositoryId
+                ? { ...item, isSaved: true }
+                : item
+            );
+            showNotification('This repository is already saved!');
+          } else {
+            throw insertError;
+          }
         } else {
-          throw error;
-        }
+          repositories = repositories.map((item) =>
+            item.id === repositoryId
+              ? { ...item, isSaved: true }
+              : item
+          );
 
-        return;
+          showNotification('Repository saved successfully!');
+        }
       }
 
-      showNotification('Repository saved successfully!');
+      if (selectedRepository?.id === repositoryId) {
+        selectedRepository = repositories.find(
+          (item) => item.id === repositoryId
+        );
+      }
     } catch (err) {
       console.error('Save repository failed:', err);
       showNotification(
-        'Could not save repository. Please try again.',
+        'Could not update your saved repository. Please try again.',
         'error'
       );
     } finally {
@@ -391,9 +439,11 @@
 
                 <button
                   class="save-button"
+                  class:saved={repo.isSaved}
+                  disabled={savingRepositoryId === repo.id}
                   onclick={() => saveRepository(repo.id)}
                 >
-                  ☆ Save
+                  {repo.isSaved ? '★ Saved' : '☆ Save'}
                 </button>
 
                 <button
@@ -476,344 +526,124 @@
   .explore-page {
     min-height: 75vh;
     padding: 65px 6% 90px;
-    color: #26364a;
+    color: var(--text);
+    background: var(--bg);
+    transition: background 0.25s ease, color 0.25s ease;
   }
 
-  .page-heading {
-    text-align: center;
-    margin-bottom: 55px;
-  }
+  .page-heading { text-align: center; margin-bottom: 55px; }
+  .eyebrow { color: var(--primary); font-size: 12px; font-weight: 700; letter-spacing: 2px; }
+  .page-heading h1 { font-size: 42px; margin: 15px 0 10px; color: var(--text); }
+  .page-heading p { color: var(--text-secondary); line-height: 1.7; }
+  .repository-section { max-width: 1150px; margin: auto; }
 
-  .eyebrow {
-    color: #5288d9;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2px;
-  }
-
-  .page-heading h1 {
-    font-size: 42px;
-    margin: 15px 0 10px;
-  }
-
-  .page-heading p {
-    color: #778397;
-    line-height: 1.7;
-  }
-
-  .repository-section {
-    max-width: 1150px;
-    margin: auto;
-  }
-
-  .filters {
-    display: flex;
-    gap: 15px;
-    margin-bottom: 35px;
-  }
-
-  .filters input,
-  .filters select {
+  .filters { display: flex; gap: 15px; margin-bottom: 35px; }
+  .filters input, .filters select {
     padding: 13px 15px;
-    border: 1px solid #e1e7ef;
+    border: 1px solid var(--border);
     border-radius: 9px;
-    background: white;
-    color: #26364a;
+    background: var(--surface);
+    color: var(--text);
     font-size: 14px;
   }
-
-  .filters input {
-    flex: 1;
-  }
+  .filters input { flex: 1; }
+  .filters input::placeholder { color: var(--text-secondary); }
 
   .results-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 15px; margin-bottom: 22px;
   }
+  .results-heading h2 { font-size: 21px; color: var(--text); }
+  .results-heading span { color: var(--text-secondary); font-size: 13px; }
 
-  .results-heading h2 {
-    font-size: 21px;
-  }
-
-  .results-heading span {
-    color: #8994a5;
-    font-size: 13px;
-  }
-
-  .repo-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
-  }
-
+  .repo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
   .repo-card {
     padding: 25px;
-    border: 1px solid #e7ebf2;
+    border: 1px solid var(--border);
     border-radius: 14px;
-    background: white;
-    transition: 0.2s ease;
+    background: var(--surface);
+    color: var(--text);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease;
   }
-
-  .repo-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(30, 50, 80, 0.08);
-  }
-
-  .card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .repo-icon {
-    font-size: 25px;
-    color: #5288d9;
-  }
-
+  .repo-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px var(--shadow); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; }
+  .repo-icon { font-size: 25px; color: var(--primary); }
   .category {
-    padding: 6px 11px;
-    border-radius: 20px;
-    background: #edf4ff;
-    color: #5288d9;
-    font-size: 12px;
+    padding: 6px 11px; border-radius: 20px;
+    background: var(--surface-secondary); color: var(--primary); font-size: 12px;
   }
+  .repo-card h3 { margin: 18px 0 10px; font-size: 20px; color: var(--text); }
+  .description { min-height: 48px; color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
 
-  .repo-card h3 {
-    margin: 18px 0 10px;
-    font-size: 20px;
-  }
-
-  .description {
-    min-height: 48px;
-    color: #778397;
-    font-size: 14px;
-    line-height: 1.7;
-  }
-
-  .owner {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 22px 0;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .owner img,
-  .avatar {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  .avatar {
-    display: grid;
-    place-items: center;
-    background: #edf4ff;
-    color: #5288d9;
-  }
-
-  .owner small {
-    display: block;
-    margin-top: 3px;
-    color: #8994a5;
-    font-weight: 400;
-  }
-
-  .like-count {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 16px;
-    color: #778397;
-    font-size: 13px;
-  }
-
-  .like-count span:first-child {
-    color: #d69a36;
-    font-weight: 700;
-  }
+  .owner { display: flex; align-items: center; gap: 10px; margin: 22px 0; font-size: 13px; font-weight: 600; color: var(--text); }
+  .owner img, .avatar { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; }
+  .avatar { display: grid; place-items: center; background: var(--surface-secondary); color: var(--primary); }
+  .owner small { display: block; margin-top: 3px; color: var(--text-secondary); font-weight: 400; }
+  .like-count { display: flex; align-items: center; gap: 7px; margin-bottom: 16px; color: var(--text-secondary); font-size: 13px; }
+  .like-count span:first-child { color: #d69a36; font-weight: 700; }
 
   .card-bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding-top: 16px;
-    border-top: 1px solid #edf0f4;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; padding-top: 16px;
+    border-top: 1px solid var(--border);
   }
-
-  .card-bottom > span {
-    color: #8994a5;
-    font-size: 12px;
-  }
-
-  .card-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 9px;
-  }
-
+  .card-bottom > span { color: var(--text-secondary); font-size: 12px; }
+  .card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
   .card-actions button {
-    padding: 8px 10px;
-    border: 1px solid #dce5f2;
-    border-radius: 7px;
-    background: white;
-    color: #5288d9;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px;
+    background: var(--surface); color: var(--primary); font-size: 12px;
+    font-weight: 600; cursor: pointer;
   }
+  .card-actions button:hover { background: var(--surface-secondary); }
+  .card-actions .like-button.liked, .modal-like-button.liked,
+  .card-actions .save-button.saved {
+    border-color: #f1d5a1; background: #fff7e8; color: #bd8525;
+  }
+  .card-actions .save-button:disabled { cursor: wait; opacity: 0.8; }
 
-  .card-actions button:hover {
-    background: #edf4ff;
-  }
-
-  .card-actions .like-button.liked,
-  .modal-like-button.liked {
-    border-color: #f1d5a1;
-    background: #fff7e8;
-    color: #bd8525;
-  }
-
-  .empty-state {
-    text-align: center;
-    padding: 45px;
-    color: #778397;
-  }
-
-  .retry-button {
-    margin-top: 12px;
-    border: none;
-    background: transparent;
-    color: #5288d9;
-    font-weight: 600;
-    cursor: pointer;
-  }
+  .empty-state { text-align: center; padding: 45px; color: var(--text-secondary); }
+  .retry-button { margin-top: 12px; border: none; background: transparent; color: var(--primary); font-weight: 600; cursor: pointer; }
 
   .notification {
-    position: fixed;
-    top: 90px;
-    right: 25px;
-    z-index: 2000;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 280px;
-    max-width: calc(100vw - 40px);
-    padding: 16px 18px;
-    border: 1px solid #b9e5cc;
-    border-radius: 12px;
-    background: #f0fff5;
-    color: #247448;
+    position: fixed; top: 90px; right: 25px; z-index: 2000;
+    display: flex; align-items: center; gap: 12px; min-width: 280px;
+    max-width: calc(100vw - 40px); padding: 16px 18px;
+    border: 1px solid #b9e5cc; border-radius: 12px;
+    background: #f0fff5; color: #247448;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
   }
-
-  .notification.error {
-    border-color: #f2c2c2;
-    background: #fff2f2;
-    color: #c03939;
-  }
-
-  .notification p {
-    flex: 1;
-    margin: 0;
-    font-size: 14px;
-  }
-
-  .notification > span {
-    font-size: 20px;
-    font-weight: bold;
-  }
-
-  .notification button {
-    border: none;
-    background: transparent;
-    color: inherit;
-    font-size: 21px;
-    cursor: pointer;
-  }
+  .notification.error { border-color: #f2c2c2; background: #fff2f2; color: #c03939; }
+  .notification p { flex: 1; margin: 0; font-size: 14px; }
+  .notification > span { font-size: 20px; font-weight: bold; }
+  .notification button { border: none; background: transparent; color: inherit; font-size: 21px; cursor: pointer; }
 
   .modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: grid;
-    place-items: center;
-    padding: 20px;
-    background: rgba(20, 30, 45, 0.55);
+    position: fixed; inset: 0; z-index: 1000; display: grid;
+    place-items: center; padding: 20px; background: rgba(20, 30, 45, 0.55);
   }
-
   .modal-card {
-    position: relative;
-    width: 100%;
-    max-width: 480px;
-    padding: 35px;
-    border-radius: 16px;
-    background: white;
-    color: #26364a;
+    position: relative; width: 100%; max-width: 480px; padding: 35px;
+    border: 1px solid var(--border); border-radius: 16px;
+    background: var(--surface); color: var(--text);
   }
-
-  .modal-card h2 {
-    margin: 15px 0;
-  }
-
-  .modal-card p {
-    color: #778397;
-    line-height: 1.7;
-  }
-
-  .modal-card a {
-    display: inline-block;
-    margin-top: 15px;
-    color: #5288d9;
-    text-decoration: none;
-    font-weight: 600;
-  }
-
-  .modal-likes {
-    font-weight: 700;
-  }
-
+  .modal-card h2 { margin: 15px 0; color: var(--text); }
+  .modal-card p { color: var(--text-secondary); line-height: 1.7; }
+  .modal-card a { display: inline-block; margin-top: 15px; color: var(--primary); text-decoration: none; font-weight: 600; }
+  .modal-likes { font-weight: 700; }
   .modal-like-button {
-    display: block;
-    margin-top: 12px;
-    padding: 10px 15px;
-    border: 1px solid #dce5f2;
-    border-radius: 8px;
-    background: white;
-    color: #5288d9;
-    font-weight: 600;
-    cursor: pointer;
+    display: block; margin-top: 12px; padding: 10px 15px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--primary); font-weight: 600; cursor: pointer;
   }
-
   .modal-close {
-    position: absolute;
-    top: 12px;
-    right: 18px;
-    border: none;
-    background: transparent;
-    font-size: 26px;
-    cursor: pointer;
+    position: absolute; top: 12px; right: 18px; border: none;
+    background: transparent; color: var(--text); font-size: 26px; cursor: pointer;
   }
 
   @media (max-width: 650px) {
-    .repo-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .filters {
-      flex-direction: column;
-    }
-
-    .page-heading h1 {
-      font-size: 34px;
-    }
+    .repo-grid { grid-template-columns: 1fr; }
+    .filters { flex-direction: column; }
+    .page-heading h1 { font-size: 34px; }
+    .results-heading { align-items: flex-start; flex-direction: column; }
   }
 </style>

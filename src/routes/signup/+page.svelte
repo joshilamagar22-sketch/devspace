@@ -1,8 +1,8 @@
 
 <script>
   import { supabase } from '../../lib/supabaseClient.js';
-
   import { page } from '$app/state';
+
   let name = $state('');
   let email = $state('');
   let password = $state('');
@@ -19,6 +19,8 @@
     error = '';
     message = '';
 
+    const cleanEmail = email.trim();
+
     if (password.length < 8) {
       error = 'Password must contain at least 8 characters.';
       return;
@@ -31,30 +33,42 @@
 
     loading = true;
 
-    const { data, error: signupError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: name
+    try {
+      const { data, error: signupError } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: {
+          data: {
+            full_name: name.trim()
+          },
+          emailRedirectTo: `${window.location.origin}/login`
         }
+      });
+
+      if (signupError) {
+        error = signupError.message;
+        return;
       }
-    });
 
-    loading = false;
+      // Only redirect if Supabase confirms an active session.
+      if (data.session && data.user?.email_confirmed_at) {
+        const redirectTo =
+          page.url.searchParams.get('redirect') || '/my-repositories';
 
-    if (signupError) {
-      error = signupError.message;
-      return;
+        window.location.href = redirectTo;
+        return;
+      }
+
+      message =
+        'Signup successful! Please check your email and click the confirmation link before logging in.';
+      
+      password = '';
+      confirmPassword = '';
+    } catch (err) {
+      error = err.message || 'Something went wrong. Please try again.';
+    } finally {
+      loading = false;
     }
-
-    if (data.session) {
-  const redirectTo = page.url.searchParams.get('redirect') || '/my-repositories';
-
-  window.location.href = redirectTo;
-} else {
-  message = 'Account created! Please check your email to verify your account.';
-}
   }
 </script>
 
@@ -73,10 +87,22 @@
 
     <form onsubmit={handleSignup}>
       <label for="name">Full name</label>
-      <input id="name" type="text" placeholder="Your name" bind:value={name} required />
+      <input
+        id="name"
+        type="text"
+        placeholder="Your name"
+        bind:value={name}
+        required
+      />
 
       <label for="email">Email address</label>
-      <input id="email" type="email" placeholder="you@example.com" bind:value={email} required />
+      <input
+        id="email"
+        type="email"
+        placeholder="you@example.com"
+        bind:value={email}
+        required
+      />
 
       <label for="password">Password</label>
       <div class="password-field">
@@ -87,7 +113,10 @@
           bind:value={password}
           required
         />
-        <button type="button" onclick={() => showPassword = !showPassword}>
+        <button
+          type="button"
+          onclick={() => showPassword = !showPassword}
+        >
           {showPassword ? 'Hide' : 'Show'}
         </button>
       </div>
@@ -127,27 +156,28 @@
     display: grid;
     place-items: center;
     padding: 60px 20px;
-    background: #f7f9fc;
+    background: var(--bg);
   }
 
   .auth-card {
     width: 100%;
     max-width: 440px;
     padding: 40px;
-    background: white;
-    border: 1px solid #e8edf4;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 16px;
+    box-shadow: 0 8px 25px var(--shadow);
   }
 
   .logo {
     font-size: 25px;
     font-weight: 800;
-    color: #26364a;
+    color: var(--text);
     text-decoration: none;
   }
 
   .logo span {
-    color: #5288d9;
+    color: var(--primary);
   }
 
   .heading {
@@ -155,13 +185,14 @@
   }
 
   h1 {
-    color: #26364a;
+    color: var(--text);
     font-size: 27px;
     margin-bottom: 10px;
   }
 
-  .heading p, .switch-text {
-    color: #778397;
+  .heading p,
+  .switch-text {
+    color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.7;
   }
@@ -173,7 +204,7 @@
   }
 
   label {
-    color: #26364a;
+    color: var(--text);
     font-size: 13px;
     font-weight: 600;
   }
@@ -182,15 +213,21 @@
     width: 100%;
     box-sizing: border-box;
     padding: 13px;
-    border: 1px solid #dfe6ef;
+    border: 1px solid var(--border);
     border-radius: 8px;
     outline: none;
     font-size: 14px;
     margin-bottom: 8px;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  input::placeholder {
+    color: var(--text-secondary);
   }
 
   input:focus {
-    border-color: #5288d9;
+    border-color: var(--primary);
   }
 
   .password-field {
@@ -209,18 +246,22 @@
     top: 12px;
     border: none;
     background: transparent;
-    color: #5288d9;
+    color: var(--primary);
     cursor: pointer;
   }
 
   .submit-button {
     padding: 14px;
-    background: #5288d9;
+    background: var(--primary);
     color: white;
     border: none;
     border-radius: 8px;
     font-weight: 600;
     cursor: pointer;
+  }
+
+  .submit-button:hover {
+    background: var(--primary-hover);
   }
 
   .submit-button:disabled {
@@ -234,18 +275,18 @@
   }
 
   .switch-text a {
-    color: #5288d9;
+    color: var(--primary);
     font-weight: 600;
     text-decoration: none;
   }
 
   .error-message {
-    color: #c0392b;
+    color: #e05252;
     font-size: 13px;
   }
 
   .success-message {
-    color: #218653;
+    color: #269765;
     font-size: 13px;
     line-height: 1.6;
   }

@@ -17,7 +17,6 @@
     error = '';
 
     try {
-      // Check logged-in user
       const {
         data: { user },
         error: userError
@@ -28,7 +27,6 @@
         return;
       }
 
-      // Fetch this user's repositories
       const { data, error: fetchError } = await supabase
         .from('repositories')
         .select('*')
@@ -50,8 +48,6 @@
   }
 
   function connectGitHub() {
-    // Temporary demo interaction.
-    // Real GitHub OAuth will be implemented later.
     connected = true;
   }
 </script>
@@ -61,7 +57,6 @@
 </svelte:head>
 
 <main class="my-page">
-
   <section class="page-heading">
     <span class="eyebrow">YOUR DEVELOPER SPACE</span>
     <h1>My Repositories</h1>
@@ -69,7 +64,6 @@
   </section>
 
   <section class="dashboard">
-
     <div class="dashboard-heading">
       <div>
         <h2>Your projects</h2>
@@ -109,10 +103,8 @@
 
     {:else}
       <div class="repository-grid">
-
         {#each repositories as repo (repo.id)}
           <article class="repository-card">
-
             <div class="card-top">
               <span class="repo-icon">⌘</span>
               <span class="category">{repo.category || 'Other'}</span>
@@ -137,10 +129,8 @@
                 View on GitHub ↗
               </a>
             </div>
-
           </article>
         {/each}
-
       </div>
     {/if}
 
@@ -165,7 +155,6 @@
         {connected ? 'Connected ✓' : 'Connect GitHub'}
       </button>
     </div>
-
   </section>
 </main>
 
@@ -173,7 +162,9 @@
   .my-page {
     min-height: 75vh;
     padding: 65px 6% 90px;
-    color: #26364a;
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.25s ease, color 0.25s ease;
   }
 
   .page-heading {
@@ -182,7 +173,7 @@
   }
 
   .eyebrow {
-    color: #5288d9;
+    color: var(--primary);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -191,11 +182,12 @@
   .page-heading h1 {
     font-size: 42px;
     margin: 15px 0 10px;
+    color: var(--text);
   }
 
   .page-heading p,
   .dashboard-heading p {
-    color: #778397;
+    color: var(--text-secondary);
     line-height: 1.7;
   }
 
@@ -214,6 +206,7 @@
 
   .dashboard-heading h2 {
     margin-bottom: 5px;
+    color: var(--text);
   }
 
   .dashboard-heading p {
@@ -226,17 +219,18 @@
     border: none;
     border-radius: 8px;
     padding: 12px 18px;
-    background: #5288d9;
+    background: var(--primary);
     color: white;
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
     display: inline-block;
+    transition: background 0.2s ease;
   }
 
   .add-button:hover,
   .github-button:hover {
-    background: #3d70bd;
+    background: var(--primary-hover);
   }
 
   .repository-grid {
@@ -247,16 +241,17 @@
   }
 
   .repository-card {
-    border: 1px solid #e8edf4;
+    border: 1px solid var(--border);
     border-radius: 13px;
     padding: 25px;
-    background: white;
-    transition: transform 0.2s, box-shadow 0.2s;
+    background: var(--surface);
+    color: var(--text);
+    transition: transform 0.2s, box-shadow 0.2s, background 0.25s ease;
   }
 
   .repository-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(38, 54, 74, 0.08);
+    box-shadow: 0 8px 25px var(--shadow);
   }
 
   .card-top {
@@ -271,8 +266,8 @@
   }
 
   .category {
-    background: #edf4ff;
-    color: #5288d9;
+    background: var(--surface-secondary);
+    color: var(--primary);
     padding: 6px 10px;
     border-radius: 20px;
     font-size: 11px;
@@ -282,11 +277,12 @@
   .repository-card h3 {
     font-size: 20px;
     margin: 0 0 12px;
+    color: var(--text);
     overflow-wrap: anywhere;
   }
 
   .description {
-    color: #778397;
+    color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.7;
     min-height: 48px;
@@ -294,7 +290,7 @@
   }
 
   .card-bottom {
-    border-top: 1px solid #edf0f5;
+    border-top: 1px solid var(--border);
     padding-top: 15px;
     margin-top: 20px;
     display: flex;
@@ -305,12 +301,12 @@
   }
 
   .date {
-    color: #929cac;
+    color: var(--text-secondary);
     font-size: 12px;
   }
 
   .card-bottom a {
-    color: #5288d9;
+    color: var(--primary);
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
@@ -324,15 +320,15 @@
   .empty-state {
     text-align: center;
     padding: 55px 25px;
-    border: 1px solid #e8edf4;
+    border: 1px solid var(--border);
     border-radius: 15px;
-    background: #f9fbfe;
-    color: #778397;
+    background: var(--surface-secondary);
+    color: var(--text-secondary);
     margin-bottom: 40px;
   }
 
   .error-message {
-    color: #c03939;
+    color: #e06b6b;
   }
 
   .retry-button {
@@ -341,7 +337,7 @@
     padding: 10px 18px;
     border: none;
     border-radius: 8px;
-    background: #5288d9;
+    background: var(--primary);
     color: white;
     cursor: pointer;
   }
@@ -352,11 +348,11 @@
   }
 
   .empty-state h2 {
-    color: #26364a;
+    color: var(--text);
   }
 
   .empty-state p {
-    color: #778397;
+    color: var(--text-secondary);
     max-width: 430px;
     margin: 12px auto 25px;
     line-height: 1.7;
@@ -364,11 +360,16 @@
   }
 
   .connect-card {
-    border: 1px solid #e8edf4;
+    border: 1px solid var(--border);
     border-radius: 15px;
     padding: 45px 25px;
     text-align: center;
-    background: #f9fbfe;
+    background: var(--surface-secondary);
+    color: var(--text);
+  }
+
+  .connect-card h2 {
+    color: var(--text);
   }
 
   .github-icon {
@@ -377,7 +378,7 @@
   }
 
   .connect-card p {
-    color: #778397;
+    color: var(--text-secondary);
     max-width: 450px;
     margin: 12px auto 25px;
     line-height: 1.7;

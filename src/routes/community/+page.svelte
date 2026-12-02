@@ -143,6 +143,7 @@
     margin: 0 auto;
     padding: 65px 24px 90px;
     min-height: 75vh;
+    color: var(--text);
   }
 
   .community-heading {
@@ -161,15 +162,16 @@
   .community-heading h1 {
     font-size: clamp(30px, 5vw, 44px);
     margin-bottom: 12px;
+    color: var(--text);
   }
 
   .community-heading > p:last-child {
-    color: #888;
+    color: var(--text-secondary);
     font-size: 15px;
   }
 
   .developer-count {
-    color: #888;
+    color: var(--text-secondary);
     font-size: 13px;
     margin-bottom: 18px;
   }
@@ -181,11 +183,12 @@
   }
 
   .developer-card {
-    border: 1px solid #333;
+    border: 1px solid var(--border);
     border-radius: 16px;
     padding: 22px;
-    background: #171717;
-    transition: transform 0.2s, border-color 0.2s;
+    background: var(--surface);
+    color: var(--text);
+    transition: transform 0.2s, border-color 0.2s, background 0.25s ease;
   }
 
   .developer-card:hover {
@@ -211,8 +214,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #292044;
-    color: #c4b5fd;
+    background: var(--surface-secondary);
+    color: #8b5cf6;
     font-size: 22px;
     font-weight: 700;
   }
@@ -220,16 +223,17 @@
   .developer-info h2 {
     font-size: 17px;
     margin: 0 0 5px;
+    color: var(--text);
   }
 
   .developer-info p {
-    color: #999;
+    color: var(--text-secondary);
     font-size: 13px;
     margin: 0;
   }
 
   .developer-bio {
-    color: #ccc;
+    color: var(--text);
     font-size: 14px;
     line-height: 1.6;
     min-height: 42px;
@@ -237,7 +241,7 @@
   }
 
   .muted {
-    color: #777;
+    color: var(--text-secondary);
   }
 
   .skills {
@@ -248,8 +252,8 @@
   }
 
   .skills span {
-    background: #292044;
-    color: #c4b5fd;
+    background: var(--surface-secondary);
+    color: #8b5cf6;
     padding: 5px 10px;
     border-radius: 20px;
     font-size: 11px;
@@ -259,10 +263,10 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    color: #ccc;
+    color: var(--text-secondary);
     font-size: 13px;
     padding: 13px 0;
-    border-top: 1px solid #333;
+    border-top: 1px solid var(--border);
   }
 
   .github-icon {
@@ -291,19 +295,26 @@
   }
 
   .profile-button {
-    border: 1px solid #555;
-    color: white;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .profile-button:hover {
+    background: var(--surface-secondary);
   }
 
   .message,
   .empty-state {
     text-align: center;
     padding: 55px 20px;
-    color: #aaa;
+    color: var(--text-secondary);
+    background: var(--surface-secondary);
+    border: 1px solid var(--border);
+    border-radius: 14px;
   }
 
   .empty-state h2 {
-    color: white;
+    color: var(--text);
     margin-bottom: 10px;
   }
 

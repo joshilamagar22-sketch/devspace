@@ -19,6 +19,7 @@
     return () => subscription.unsubscribe();
   });
 </script>
+
 <svelte:head>
   <title>DevSpace — Discover Developer Projects</title>
   <meta
@@ -48,11 +49,11 @@
         </a>
 
         <a
-  href={user ? '/my-repositories' : '/signup'}
-  class="secondary-button"
->
-  {user ? 'Go to My Repositories' : 'Join DevSpace'}
-</a>
+          href={user ? '/my-repositories' : '/signup'}
+          class="secondary-button"
+        >
+          {user ? 'Go to My Repositories' : 'Join DevSpace'}
+        </a>
       </div>
     </div>
   </section>
@@ -88,7 +89,8 @@
 
 <style>
   main {
-    color: #26364a;
+    color: var(--text);
+    background: var(--bg);
   }
 
   .hero {
@@ -98,7 +100,11 @@
     justify-content: center;
     text-align: center;
     padding: 80px 6%;
-    background: linear-gradient(135deg, #f7faff, #edf4ff);
+    background: linear-gradient(
+      135deg,
+      var(--surface-secondary),
+      var(--bg)
+    );
   }
 
   .hero-content {
@@ -106,7 +112,7 @@
   }
 
   .eyebrow {
-    color: #5288d9;
+    color: var(--primary);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -117,15 +123,16 @@
     line-height: 1.15;
     margin: 22px 0;
     letter-spacing: -2px;
+    color: var(--text);
   }
 
   h1 span {
     display: block;
-    color: #5288d9;
+    color: var(--primary);
   }
 
   .hero-content > p {
-    color: #778397;
+    color: var(--text-secondary);
     font-size: 16px;
     line-height: 1.8;
     max-width: 580px;
@@ -147,21 +154,31 @@
     text-decoration: none;
     font-size: 14px;
     font-weight: 600;
+    transition: background 0.2s ease, color 0.2s ease;
   }
 
   .primary-button {
-    background: #5288d9;
+    background: var(--primary);
     color: white;
   }
 
+  .primary-button:hover {
+    background: var(--primary-hover);
+  }
+
   .secondary-button {
-    background: white;
-    color: #26364a;
-    border: 1px solid #dce5f1;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .secondary-button:hover {
+    background: var(--surface-secondary);
   }
 
   .features {
     padding: 85px 6%;
+    background: var(--bg);
   }
 
   .section-heading {
@@ -172,10 +189,11 @@
   .section-heading h2 {
     font-size: 32px;
     margin: 15px 0 10px;
+    color: var(--text);
   }
 
   .section-heading p {
-    color: #778397;
+    color: var(--text-secondary);
   }
 
   .feature-grid {
@@ -188,22 +206,25 @@
 
   .feature-card {
     padding: 28px;
-    border: 1px solid #e8edf4;
+    border: 1px solid var(--border);
     border-radius: 14px;
-    background: white;
+    background: var(--surface);
+    box-shadow: 0 4px 15px var(--shadow);
+    transition: background 0.25s ease, border-color 0.25s ease;
   }
 
   .feature-icon {
     font-size: 28px;
-    color: #5288d9;
+    color: var(--primary);
   }
 
   .feature-card h3 {
     margin: 18px 0 10px;
+    color: var(--text);
   }
 
   .feature-card p {
-    color: #778397;
+    color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.7;
   }

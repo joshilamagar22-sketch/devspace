@@ -3,6 +3,8 @@
   import { onMount } from 'svelte';
   import { supabase } from '../supabaseClient.js';
 
+  let { theme = 'light', toggleTheme = () => {} } = $props();
+
   let menuOpen = $state(false);
   let user = $state(null);
   let profile = $state(null);
@@ -86,7 +88,7 @@
   }
 </script>
 
-<header class="navbar">
+<header class="navbar" class:dark={theme === 'dark'}>
   <a href="/" class="logo">Dev<span>Space</span></a>
 
   <button
@@ -110,6 +112,15 @@
   </nav>
 
   <div class="auth-buttons">
+    <button
+      class="theme-toggle"
+      onclick={toggleTheme}
+      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+    >
+      {theme === 'dark' ? '☀️' : '🌙'}
+    </button>
+
     {#if user}
       <a href="/profile" class="profile-link">
         {#if profile?.avatar_url}
@@ -143,6 +154,12 @@
     top: 0;
     z-index: 100;
     gap: 20px;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  .navbar.dark {
+    background: #111827;
+    border-bottom-color: #273449;
   }
 
   .logo {
@@ -151,6 +168,10 @@
     color: #26364a;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  .dark .logo {
+    color: #f1f5f9;
   }
 
   .logo span {
@@ -171,6 +192,11 @@
     font-weight: 500;
   }
 
+  .dark nav a,
+  .dark .login {
+    color: #cbd5e1;
+  }
+
   nav a:hover,
   .login:hover {
     color: #5288d9;
@@ -180,6 +206,23 @@
     display: flex;
     align-items: center;
     gap: 15px;
+  }
+
+  .theme-toggle {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #e1e7ef;
+    border-radius: 50%;
+    background: #f8fafc;
+    font-size: 17px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .dark .theme-toggle {
+    background: #263449;
+    border-color: #3b4a60;
   }
 
   .signup {
@@ -199,6 +242,10 @@
     color: #26364a;
     font-size: 14px;
     font-weight: 600;
+  }
+
+  .dark .profile-link {
+    color: #f1f5f9;
   }
 
   .avatar {
@@ -234,8 +281,18 @@
     font-size: 13px;
   }
 
+  .dark .logout {
+    background: #263449;
+    border-color: #3b4a60;
+    color: #e2e8f0;
+  }
+
   .logout:hover {
     background: #f3f6fa;
+  }
+
+  .dark .logout:hover {
+    background: #35445a;
   }
 
   .menu-toggle {
@@ -246,6 +303,10 @@
     font-size: 25px;
     cursor: pointer;
     padding: 5px;
+  }
+
+  .dark .menu-toggle {
+    color: #f1f5f9;
   }
 
   @media (max-width: 900px) {
@@ -282,6 +343,10 @@
       border-top: 1px solid #e9edf3;
     }
 
+    .dark nav {
+      border-top-color: #273449;
+    }
+
     nav.open {
       display: flex;
     }
@@ -294,6 +359,10 @@
 
     nav a:hover {
       background: #f3f7fc;
+    }
+
+    .dark nav a:hover {
+      background: #263449;
     }
   }
 

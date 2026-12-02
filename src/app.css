@@ -1,0 +1,60 @@
+
+/* GLOBAL THEME VARIABLES */
+
+:root {
+  color-scheme: light;
+
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-secondary: #edf3fa;
+  --text: #26364a;
+  --text-secondary: #778397;
+  --border: #e1e7ef;
+  --primary: #5288d9;
+  --primary-hover: #3e73c3;
+  --shadow: rgba(30, 50, 80, 0.08);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #111827;
+  --surface: #1f2937;
+  --surface-secondary: #263449;
+  --text: #f1f5f9;
+  --text-secondary: #a8b3c5;
+  --border: #37465b;
+  --primary: #78a9f5;
+  --primary-hover: #9bc0ff;
+  --shadow: rgba(0, 0, 0, 0.25);
+}
+
+/* GLOBAL BASE STYLES */
+
+html {
+  min-height: 100%;
+  background: var(--bg);
+  transition: background 0.25s ease;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}

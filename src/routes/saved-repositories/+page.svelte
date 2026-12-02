@@ -41,10 +41,10 @@
       .order('created_at', { ascending: false });
 
     if (fetchError) {
-  console.error('Saved repositories error:', fetchError);
-  error = fetchError.message;
-  repositories = [];
-} else {
+      console.error('Saved repositories error:', fetchError);
+      error = fetchError.message;
+      repositories = [];
+    } else {
       repositories = (data || [])
         .filter((item) => item.repositories)
         .map((item) => ({
@@ -151,7 +151,9 @@
   .saved-page {
     min-height: 75vh;
     padding: 65px 6% 90px;
-    color: #26364a;
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.25s ease, color 0.25s ease;
   }
 
   .heading {
@@ -160,7 +162,7 @@
   }
 
   .eyebrow {
-    color: #5288d9;
+    color: var(--primary);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -169,10 +171,11 @@
   .heading h1 {
     margin: 15px 0 10px;
     font-size: 42px;
+    color: var(--text);
   }
 
   .heading p {
-    color: #778397;
+    color: var(--text-secondary);
     line-height: 1.7;
   }
 
@@ -190,10 +193,11 @@
 
   .results-heading h2 {
     font-size: 21px;
+    color: var(--text);
   }
 
   .results-heading span {
-    color: #8994a5;
+    color: var(--text-secondary);
     font-size: 13px;
   }
 
@@ -205,15 +209,16 @@
 
   .repo-card {
     padding: 25px;
-    border: 1px solid #e7ebf2;
+    border: 1px solid var(--border);
     border-radius: 14px;
-    background: white;
-    transition: 0.2s ease;
+    background: var(--surface);
+    color: var(--text);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease;
   }
 
   .repo-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(30, 50, 80, 0.08);
+    box-shadow: 0 8px 25px var(--shadow);
   }
 
   .card-top {
@@ -224,27 +229,30 @@
 
   .repo-icon {
     font-size: 25px;
-    color: #5288d9;
+    color: var(--primary);
   }
 
   .category {
     padding: 6px 11px;
     border-radius: 20px;
-    background: #edf4ff;
-    color: #5288d9;
+    background: var(--surface-secondary);
+    color: var(--primary);
     font-size: 12px;
   }
 
   .repo-card h3 {
     margin: 18px 0 10px;
     font-size: 20px;
+    color: var(--text);
+    overflow-wrap: anywhere;
   }
 
   .description {
     min-height: 48px;
-    color: #778397;
+    color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.7;
+    overflow-wrap: anywhere;
   }
 
   .card-bottom {
@@ -254,21 +262,25 @@
     gap: 10px;
     margin-top: 22px;
     padding-top: 16px;
-    border-top: 1px solid #edf0f4;
+    border-top: 1px solid var(--border);
   }
 
   .card-bottom a {
-    color: #5288d9;
+    color: var(--primary);
     text-decoration: none;
     font-size: 13px;
     font-weight: 600;
+  }
+
+  .card-bottom a:hover {
+    text-decoration: underline;
   }
 
   .remove-button,
   .retry-button {
     border: none;
     background: transparent;
-    color: #d65b5b;
+    color: #e06b6b;
     font-weight: 600;
     cursor: pointer;
   }
@@ -276,22 +288,25 @@
   .empty-state {
     padding: 45px;
     text-align: center;
-    color: #778397;
+    color: var(--text-secondary);
+    background: var(--surface-secondary);
+    border: 1px solid var(--border);
+    border-radius: 14px;
   }
 
   .empty-icon {
     font-size: 45px;
-    color: #5288d9;
+    color: var(--primary);
   }
 
   .empty-state h3 {
-    color: #26364a;
+    color: var(--text);
   }
 
   .empty-state a {
     display: inline-block;
     margin-top: 12px;
-    color: #5288d9;
+    color: var(--primary);
     text-decoration: none;
     font-weight: 600;
   }

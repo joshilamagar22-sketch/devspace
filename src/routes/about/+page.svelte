@@ -5,7 +5,7 @@
 
 <main class="about-page">
   <section class="about-hero">
-    <span class="eyebrow">ABOUT DE VSPACE</span>
+    <span class="eyebrow">ABOUT DEVSPACE</span>
     <h1>A place where developers and ideas connect.</h1>
     <p>
       DevSpace is a platform designed to help developers
@@ -61,18 +61,24 @@
 
 <style>
   .about-page {
-    color: #26364a;
+    color: var(--text);
+    background: var(--bg);
     padding-bottom: 80px;
+    transition: background 0.25s ease, color 0.25s ease;
   }
 
   .about-hero {
     text-align: center;
     padding: 100px 8%;
-    background: linear-gradient(135deg, #f7faff, #edf4ff);
+    background: linear-gradient(
+      135deg,
+      var(--surface-secondary),
+      var(--bg)
+    );
   }
 
   .eyebrow {
-    color: #5288d9;
+    color: var(--primary);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -83,12 +89,13 @@
     margin: 22px auto;
     font-size: clamp(36px, 5vw, 55px);
     line-height: 1.2;
+    color: var(--text);
   }
 
   .about-hero p {
     max-width: 650px;
     margin: auto;
-    color: #778397;
+    color: var(--text-secondary);
     line-height: 1.8;
   }
 
@@ -101,10 +108,11 @@
   .mission h2 {
     font-size: 32px;
     margin: 18px 0;
+    color: var(--text);
   }
 
   .mission p {
-    color: #778397;
+    color: var(--text-secondary);
     line-height: 1.9;
   }
 
@@ -120,6 +128,7 @@
   .section-heading h2 {
     font-size: 32px;
     margin-top: 15px;
+    color: var(--text);
   }
 
   .values-grid {
@@ -132,21 +141,24 @@
 
   .value-card {
     padding: 28px;
-    border: 1px solid #e8edf4;
+    border: 1px solid var(--border);
     border-radius: 14px;
+    background: var(--surface);
+    transition: background 0.25s ease, border-color 0.25s ease;
   }
 
   .value-card > span {
     font-size: 28px;
-    color: #5288d9;
+    color: var(--primary);
   }
 
   .value-card h3 {
     margin: 18px 0 10px;
+    color: var(--text);
   }
 
   .value-card p {
-    color: #778397;
+    color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.8;
   }

@@ -20,9 +20,11 @@
 
 <style>
   .footer {
-    background: #f7f9fc;
+    background: var(--surface);
     padding: 45px 6% 20px;
-    border-top: 1px solid #e9edf3;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+    transition: background 0.25s ease, color 0.25s ease;
   }
 
   .footer-content {
@@ -36,16 +38,16 @@
   .logo {
     font-size: 23px;
     font-weight: 800;
-    color: #26364a;
+    color: var(--text);
     text-decoration: none;
   }
 
   .logo span {
-    color: #5288d9;
+    color: var(--primary);
   }
 
   .footer-brand p {
-    color: #778397;
+    color: var(--text-secondary);
     font-size: 14px;
     max-width: 300px;
     line-height: 1.7;
@@ -58,20 +60,21 @@
   }
 
   .footer-links a {
-    color: #526174;
+    color: var(--text-secondary);
     text-decoration: none;
     font-size: 14px;
+    transition: color 0.2s ease;
   }
 
   .footer-links a:hover {
-    color: #5288d9;
+    color: var(--primary);
   }
 
   .footer-bottom {
-    border-top: 1px solid #e1e7ef;
+    border-top: 1px solid var(--border);
     margin-top: 30px;
     padding-top: 15px;
-    color: #8994a5;
+    color: var(--text-secondary);
     font-size: 12px;
     text-align: center;
   }
